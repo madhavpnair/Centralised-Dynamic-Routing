@@ -219,6 +219,12 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 
+# Large datasets and processed map files
+Demo/data/processed/madrid-latest.osm.pbf
+Demo/data/processed/madrid-roads.osm
+Demo/data/processed/madrid_large.graphml
+Demo/data/raw/fixed_sensor_weather_road.h5
+
 # Windows system file
 **/desktop.ini
  
