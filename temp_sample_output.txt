@@ -1,0 +1,411 @@
+DELETE FILE LATER
+
+
+
+Starting step: graph
+
+========== ROUTING GRAPH ==========
+Road data: /home/aadiuntu/Centralised-Dynamic-Routing/Demo/data/raw/road_info.h5
+Output directory: /home/aadiuntu/Centralised-Dynamic-Routing/Demo/data/processed
+Sensor nodes: 2780
+Road feature shape: (2780, 43)
+Coordinate shape: (2780,)
+Selected region centre: 441824.4 4.478918e+06
+Sensors in region: 178
+Total sensors: 2780
+Centre latitude: 40.458893691445006
+Centre longitude: -3.6861472094593695
+OSM graph downloaded
+Nodes: 2234
+Directed edges: 4114
+Projected CRS: EPSG:25830
+Nodes: 2234
+Directed edges: 4114
+Edge statistics
+Total edges: 4114
+Total road length: 331.8733192469981 km
+Median edge length: 62.16859623857363 m
+Median speed: 39.90016638935108 km/h
+Median travel time: 5.632492269221109 seconds
+Graph saved: /home/aadiuntu/Centralised-Dynamic-Routing/Demo/data/processed/demo_graph.graphml
+Region saved: /home/aadiuntu/Centralised-Dynamic-Routing/Demo/data/processed/demo_region.npz
+
+
+Starting step: match
+
+========== SENSOR MAPPING ==========
+Graph loaded
+Nodes: 2234
+Edges: 4114
+Selected sensors: 178
+                  x             y   Length  RoadType  Oneway     Heading
+8725  441471.688213  4.479783e+06  129.731       7.0     1.0  147.578557
+8727  441439.808490  4.479669e+06  159.546       7.0     1.0  201.861821
+8738  441731.499438  4.479756e+06  225.135       7.0     0.0   14.829400
+8924  441387.997081  4.478951e+06  117.149       7.0     1.0  178.807258
+8930  441605.551627  4.478922e+06  112.761       7.0     1.0  357.231643
+OSM edges: 4114
+Spatial index available: True
+Edge headings calculated
+             u            v  key     bearing
+0     21473273  13078789685    0  224.572305
+1     21473273    143754566    0  313.773660
+2     21473273    143758378    0   48.024658
+3  13078789685     21473273    0   44.572305
+4  13078789685  13078789683    0  225.094362
+Sensors examined: 178
+Sensors with nearby edges: 178
+Total candidate matches: 427
+Median heading error, clockwise from north: 91.53
+Median heading error, counterclockwise from east: 0.0
+Selected convention: ccw_from_east
+Total sensors: 178
+Successfully matched: 178
+Unmatched: 0
+Match percentage: 100.0
+Distance statistics (metres)
+count    1.780000e+02
+mean     1.102785e-01
+std      4.056785e-01
+min      0.000000e+00
+25%      4.184838e-11
+50%      1.813427e-10
+75%      4.125633e-10
+max      2.613258e+00
+Name: distance_m, dtype: float64
+
+Heading error statistics (degrees)
+count    1.780000e+02
+mean     1.413351e-01
+std      4.966156e-01
+min      0.000000e+00
+25%      0.000000e+00
+50%      2.842171e-14
+75%      3.597884e-03
+max      3.837337e+00
+Name: heading_error, dtype: float64
+
+First 20 matches
+ sensor_id          u          v  key   distance_m  heading_error  mmtd_length  mmtd_road_type  mmtd_oneway  mmtd_heading
+      8725   25904516  414253841    0 3.045394e-01   6.751862e-01      129.731             7.0          1.0    147.578557
+      8727   25904517   26412622    0 1.596433e+00   9.758896e-01      159.546             7.0          1.0    201.861821
+      8738 4690575692 7235194735    0 7.109917e-11   0.000000e+00      225.135             7.0          0.0     14.829400
+      8924   25906501   81468689    0 2.445921e-11   1.047943e-02      117.149             7.0          1.0    178.807258
+      8930   25906506   98964417    0 1.515977e-10   2.423521e-02      112.761             7.0          1.0    357.231643
+      8940   25906591  102525667    0 2.517649e+00   1.263764e+00      129.284            12.0          1.0    266.048719
+      8962   25906975   25906850    0 1.765967e-11   3.837337e+00      236.603             5.0          1.0    264.884951
+      8968   25906910   55991427    0 3.822609e-03   6.412341e-03       68.430             7.0          1.0     89.638118
+     12334   26412622 1738553402    0 8.144843e-02   0.000000e+00      127.193             7.0          1.0      6.450262
+     12335   26412622   26412625    0 3.366077e-10   6.224354e-12       97.177             7.0          0.0    190.419346
+     12339   26412624   26412625    0 1.240209e-10   0.000000e+00       32.152             7.0          0.0     20.261175
+     12350   26412629   26412630    0 0.000000e+00   2.842171e-14       53.701             7.0          0.0    203.488188
+     12356   26412631   26412630    0 4.124273e-10   0.000000e+00       40.663             7.0          0.0     24.300358
+     12360   26412638   26412663    0 1.813427e-10   2.842171e-14       96.831             7.0          0.0    234.936902
+     12361   26412638   26412632    0 1.696149e-11   0.000000e+00       91.815             7.0          0.0     51.185436
+     12364   26412663   26412638    0 1.813427e-10   0.000000e+00       96.831             7.0          0.0     54.936902
+     12367   26412664   26412666    0 2.500185e-10   0.000000e+00       67.155             7.0          0.0    234.873364
+     12376   26412704  353299296    0 2.393160e-10   0.000000e+00      170.953             9.0          1.0    334.692796
+     14416   28096046   98746811    0 1.142328e-11   0.000000e+00      130.536            12.0          1.0     85.020643
+     14418   98746811   81473207    0 1.358330e-11   3.729878e-02      167.264            12.0          1.0     85.898201
+Unique matched OSM edges: 178
+Matched sensors: 178
+Edges with multiple sensors: 0
+
+Most frequently matched edges
+edge_id
+(25904516, 414253841, 0)     1
+(25904517, 26412622, 0)      1
+(25906501, 81468689, 0)      1
+(25906506, 98964417, 0)      1
+(25906591, 102525667, 0)     1
+(25906910, 55991427, 0)      1
+(25906975, 25906850, 0)      1
+(26412622, 26412625, 0)      1
+(26412622, 1738553402, 0)    1
+(26412624, 26412625, 0)      1
+Name: sensor_id, dtype: int64
+Mapping saved: /home/aadiuntu/Centralised-Dynamic-Routing/Demo/data/processed/sensor_osm_matches.csv
+Matched sensors: 178
+   sensor_id           u           v  key    distance_m  heading_error  mmtd_length  mmtd_road_type  mmtd_oneway  mmtd_heading
+0       8725    25904516   414253841    0  3.045394e-01       0.675186      129.731             7.0          1.0    147.578557
+1       8727    25904517    26412622    0  1.596433e+00       0.975890      159.546             7.0          1.0    201.861821
+2       8738  4690575692  7235194735    0  7.109917e-11       0.000000      225.135             7.0          0.0     14.829400
+3       8924    25906501    81468689    0  2.445921e-11       0.010479      117.149             7.0          1.0    178.807258
+4       8930    25906506    98964417    0  1.515977e-10       0.024235      112.761             7.0          1.0    357.231643
+GWN nodes: 2780
+Unique GWN nodes: 2780
+Successfully mapped: 178
+Missing: 0
+  sensor_id  gwn_index           u           v  key
+0      8725        284    25904516   414253841    0
+1      8727        285    25904517    26412622    0
+2      8738        286  4690575692  7235194735    0
+3      8924        298    25906501    81468689    0
+4      8930        299    25906506    98964417    0
+5      8940        300    25906591   102525667    0
+6      8962        301    25906975    25906850    0
+7      8968        302    25906910    55991427    0
+8     12334        471    26412622  1738553402    0
+9     12335        472    26412622    26412625    0
+Saved: /home/aadiuntu/Centralised-Dynamic-Routing/Demo/data/processed/sensor_gwn_osm_mapping.csv
+
+
+Starting step: predict
+
+========== GRAPH WAVENET PREDICTION ==========
+Final dataset shape: (2976, 2780, 49)
+Timestamps: 2976
+Nodes: 2780
+Features: 49
+
+Dataset loaded and validated successfully!
+Training timestamps: 2083
+Validation boundary: 2380
+Total timestamps: 2976
+
+Target feature: conges_levl
+Target minimum: 0.0
+Target maximum: 100.0
+Target mean: 10.332813
+Negative target values: 0
+
+Remaining invalid values: 0
+Road features verified: static across timestamps.
+
+Normalization statistics saved.
+
+Normalization complete.
+Normalized shape: (2976, 2780, 49)
+
+Dataset split complete.
+Training samples: 2071
+Validation samples: 297
+Testing samples: 596
+Training samples: 2071
+Validation samples: 297
+Testing samples: 596
+distance_matrix.h5 keys: ['README', 'data', 'metadata']
+Found data/values: shape=(25166, 25166), dtype=float64
+Aligned data/values using node IDs -> shape (2780, 2780)
+Built sparse supports: [torch.Size([2780, 2780]), torch.Size([2780, 2780])] on device: cuda
+Avg outgoing neighbors per node: 14.91115107913669
+Model initialized!
+Input features: 49
+Nodes: 2780
+Sequence length: 12
+Parameters: 356721
+Loaded: /home/aadiuntu/Centralised-Dynamic-Routing/Demo/checkpoints/gwnet_mmtd_best_v4.pth
+Epoch: 11
+Model and scaler loaded successfully!
+GWN v4 loaded successfully!
+Training epoch: 11
+Best validation loss: 0.297915771352723
+Prediction tensor shape: torch.Size([596, 1, 2780])
+Predictions shape: torch.Size([596, 2780])
+Real predictions shape: torch.Size([596, 2780])
+/home/aadiuntu/Centralised-Dynamic-Routing/Demo/src/traffic_forecaster.py:537: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/utils/tensor_numpy.cpp:208.)
+  matched_predictions = predictions[:, gwn_indices].cpu().numpy()
+Matched predictions: (596, 178)
+Matched real predictions: (596, 178)
+Saved predictions!
+Rows: 106088
+   sample_idx sensor_id  predicted_congestion  gwn_index         u          v  key
+0           0      8725              5.757707        284  25904516  414253841    0
+1           1      8725              5.422194        284  25904516  414253841    0
+2           2      8725              5.677831        284  25904516  414253841    0
+3           3      8725              7.542507        284  25904516  414253841    0
+4           4      8725              9.492922        284  25904516  414253841    0
+5           5      8725              8.059312        284  25904516  414253841    0
+6           6      8725              7.856177        284  25904516  414253841    0
+7           7      8725              6.871392        284  25904516  414253841    0
+8           8      8725              6.426059        284  25904516  414253841    0
+9           9      8725              6.239014        284  25904516  414253841    0
+Number of test samples: 596
+Number of matched sensors: 178
+
+Predicted congestion statistics:
+count    106088.000000
+mean          8.961759
+std           7.616023
+min          -1.642487
+25%           3.110705
+50%           6.788346
+75%          13.071277
+max          66.682472
+dtype: float64
+
+
+Starting step: weights
+
+========== DYNAMIC TRAVEL-TIME WEIGHTS ==========
+Graph nodes: 2234
+Graph edges: 4114
+Prediction rows: 106088
+Prediction samples: 596
+Matched sensors: 178
+Unique matched edges: 178
+Edges missing from OSM graph: 0
+Free-flow travel times loaded.
+count    106088.000000
+mean         11.204072
+std           7.268856
+min           0.127096
+25%           7.348860
+50%           9.911459
+75%          13.742633
+max          65.341925
+Name: free_flow_time, dtype: float64
+Dynamic travel-time statistics:
+count    106088.000000
+mean         12.114412
+std           7.894079
+min           0.128130
+25%           7.839413
+50%          10.570100
+75%          14.699367
+max          83.521595
+Name: dynamic_travel_time, dtype: float64
+
+Travel-time multiplier statistics:
+count    106088.000000
+mean          1.082358
+std           0.078458
+min           1.000000
+25%           1.025521
+50%           1.057425
+75%           1.116782
+max           2.143438
+Name: travel_time_multiplier, dtype: float64
+
+Any invalid costs: False
+Any costs below free-flow: False
+Saved: /home/aadiuntu/Centralised-Dynamic-Routing/Demo/data/processed/gwn_osm_dynamic_weights.csv
+Rows: 106088
+   sample_idx  sensor_id         u          v  key  predicted_congestion  congestion_clipped  free_flow_time  dynamic_travel_time  travel_time_multiplier
+0           0       8725  25904516  414253841    0              5.757707            5.757707        9.454073             9.910570                1.048286
+1           1       8725  25904516  414253841    0              5.422194            5.422194        9.454073             9.882763                1.045344
+2           2       8725  25904516  414253841    0              5.677831            5.677831        9.454073             9.903936                1.047584
+3           3       8725  25904516  414253841    0              7.542507            7.542507        9.454073            10.061164                1.064215
+4           4       8725  25904516  414253841    0              9.492922            9.492922        9.454073            10.231054                1.082185
+Prediction sample: 0
+Matched edges updated: 178
+Total graph edges: 4114
+Baseline total edge travel time: 29386.51 seconds
+Dynamic total edge travel time: 29511.07 seconds
+Edges with increased travel time: 178
+Edges with unchanged travel time: 3936
+Saved dynamic graph: /home/aadiuntu/Centralised-Dynamic-Routing/Demo/data/processed/demo_graph_dynamic_sample_0.graphml
+Total timestamps: 2976
+First timestamps:
+DatetimeIndex(['2024-08-01 00:00:00', '2024-08-01 00:15:00',
+               '2024-08-01 00:30:00', '2024-08-01 00:45:00',
+               '2024-08-01 01:00:00'],
+              dtype='datetime64[us]', freq=None)
+
+Test timestamps (assuming chronological 80/10/20 split):
+First: 2024-08-28 21:15:00
+Last: 2024-08-31 23:45:00
+
+
+Starting step: route
+
+========== SEQUENTIAL SWSF-FP ROUTING ==========
+Loading original Madrid graph...
+
+Enter vehicle starting locations.
+Number of vehicles: 3
+Vehicle 1 source OSM ID: 25687309
+Vehicle 2 source OSM ID: 25687309
+Vehicle 3 source OSM ID: 139982483
+
+Vehicles:
+V1 -> 25687309
+V2 -> 25687309
+V3 -> 139982483
+Nodes: 2234
+Edges: 4114
+Sink: 414253841
+
+Calculating initial shortest paths...
+Initially reachable nodes: 2151
+Initially unreachable nodes: 83
+
+Initial Dijkstra routes:
+
+V1
+Route: 25687309 -> 25904536 -> 25904538 -> 307966758 -> 307966840 -> 414253832 -> 414253861 -> 25911305 -> 414253836 -> 307967317 -> 307967316 -> 414253841
+Travel time: 86.486 seconds
+
+V2
+Route: 25687309 -> 25904536 -> 25904538 -> 307966758 -> 307966840 -> 414253832 -> 414253861 -> 25911305 -> 414253836 -> 307967317 -> 307967316 -> 414253841
+Travel time: 86.486 seconds
+
+V3
+Route: 139982483 -> 142284535 -> 6101370504 -> 1754817102 -> 1754817140 -> 1754817170 -> 25902884 -> 25902885 -> 25902886 -> 339636384 -> 2623662123 -> 25902954 -> 1752467714 -> 25906723 -> 25906695 -> 25906505 -> 25906508 -> 25906844 -> 565714260 -> 25906910 -> 55991427 -> 25904519 -> 25904522 -> 8972441596 -> 25904523 -> 25904524 -> 25904516 -> 414253841
+Travel time: 238.138 seconds
+
+Loading GNN predictions...
+Number of timestamps: 596
+Total predicted edge records: 106088
+
+Starting sequential experiment...
+
+
+V1
+Route: 25687309 -> 25904536 -> 25904538 -> 307966758 -> 307966840 -> 414253832 -> 414253861 -> 25911305 -> 414253836 -> 307967317 -> 307967316 -> 414253841
+Travel time: 86.671 seconds
+
+V2
+Route: 25687309 -> 25904536 -> 25904538 -> 307966758 -> 307966840 -> 414253832 -> 414253861 -> 25911305 -> 414253836 -> 307967317 -> 307967316 -> 414253841
+Travel time: 86.671 seconds
+
+V3
+Route: 139982483 -> 142284535 -> 6101370504 -> 1754817102 -> 1754817140 -> 1754817170 -> 25902884 -> 25902885 -> 25902886 -> 339636384 -> 2623662123 -> 25902954 -> 1752467714 -> 25906723 -> 25906695 -> 25906505 -> 25906508 -> 25906844 -> 565714260 -> 25906910 -> 55991427 -> 25904519 -> 25904522 -> 8972441596 -> 25904523 -> 25904524 -> 25904516 -> 414253841
+Travel time: 238.920 seconds
+Sample   0 | Updated edges: 178 | Affected vertices: 148 | SWSF-FP:   17.969 ms | Dijkstra:    5.094 ms | Error: 0.00000000 | Correct: True
+Sample  25 | Updated edges: 176 | Affected vertices: 147 | SWSF-FP:    7.005 ms | Dijkstra:    5.073 ms | Error: 0.00000000 | Correct: True
+Sample  50 | Updated edges: 178 | Affected vertices: 148 | SWSF-FP:   16.569 ms | Dijkstra:    4.659 ms | Error: 0.00000000 | Correct: True
+Sample  75 | Updated edges: 178 | Affected vertices: 148 | SWSF-FP:    5.885 ms | Dijkstra:    6.476 ms | Error: 0.00000000 | Correct: True
+Sample 100 | Updated edges: 178 | Affected vertices: 148 | SWSF-FP:   11.311 ms | Dijkstra:    6.823 ms | Error: 0.00000000 | Correct: True
+Sample 125 | Updated edges: 171 | Affected vertices: 143 | SWSF-FP:   19.762 ms | Dijkstra:    5.064 ms | Error: 0.00000000 | Correct: True
+Sample 150 | Updated edges: 178 | Affected vertices: 148 | SWSF-FP:    9.577 ms | Dijkstra:    4.850 ms | Error: 0.00000000 | Correct: True
+Sample 175 | Updated edges: 178 | Affected vertices: 148 | SWSF-FP:   12.866 ms | Dijkstra:    4.553 ms | Error: 0.00000000 | Correct: True
+Sample 200 | Updated edges: 178 | Affected vertices: 148 | SWSF-FP:    8.124 ms | Dijkstra:    5.395 ms | Error: 0.00000000 | Correct: True
+Sample 225 | Updated edges: 177 | Affected vertices: 147 | SWSF-FP:   12.169 ms | Dijkstra:    5.379 ms | Error: 0.00000000 | Correct: True
+Sample 250 | Updated edges: 178 | Affected vertices: 148 | SWSF-FP:   10.009 ms | Dijkstra:    5.919 ms | Error: 0.00000000 | Correct: True
+Sample 275 | Updated edges: 178 | Affected vertices: 148 | SWSF-FP:    8.200 ms | Dijkstra:    3.711 ms | Error: 0.00000000 | Correct: True
+Sample 300 | Updated edges: 178 | Affected vertices: 148 | SWSF-FP:    6.222 ms | Dijkstra:    4.879 ms | Error: 0.00000000 | Correct: True
+Sample 325 | Updated edges: 175 | Affected vertices: 146 | SWSF-FP:   16.998 ms | Dijkstra:    4.321 ms | Error: 0.00000000 | Correct: True
+Sample 350 | Updated edges: 178 | Affected vertices: 148 | SWSF-FP:    6.728 ms | Dijkstra:    3.802 ms | Error: 0.00000000 | Correct: True
+Sample 375 | Updated edges: 178 | Affected vertices: 148 | SWSF-FP:   13.777 ms | Dijkstra:    4.423 ms | Error: 0.00000000 | Correct: True
+Sample 400 | Updated edges: 178 | Affected vertices: 148 | SWSF-FP:    7.224 ms | Dijkstra:    3.976 ms | Error: 0.00000000 | Correct: True
+Sample 425 | Updated edges: 178 | Affected vertices: 148 | SWSF-FP:   17.119 ms | Dijkstra:    4.533 ms | Error: 0.00000000 | Correct: True
+Sample 450 | Updated edges: 178 | Affected vertices: 148 | SWSF-FP:   17.298 ms | Dijkstra:    4.344 ms | Error: 0.00000000 | Correct: True
+Sample 475 | Updated edges: 178 | Affected vertices: 148 | SWSF-FP:   15.413 ms | Dijkstra:    4.399 ms | Error: 0.00000000 | Correct: True
+Sample 500 | Updated edges: 178 | Affected vertices: 148 | SWSF-FP:   15.959 ms | Dijkstra:    3.976 ms | Error: 0.00000000 | Correct: True
+Sample 525 | Updated edges: 178 | Affected vertices: 148 | SWSF-FP:   14.417 ms | Dijkstra:    4.287 ms | Error: 0.00000000 | Correct: True
+Sample 550 | Updated edges: 178 | Affected vertices: 148 | SWSF-FP:   10.491 ms | Dijkstra:    4.347 ms | Error: 0.00000000 | Correct: True
+Sample 575 | Updated edges: 178 | Affected vertices: 148 | SWSF-FP:   12.684 ms | Dijkstra:    4.455 ms | Error: 0.00000000 | Correct: True
+
+Vehicle routes saved to:
+/home/aadiuntu/Centralised-Dynamic-Routing/Demo/data/processed/vehicle_routes.csv
+
+============================================================
+SEQUENTIAL GWN + SWSF-FP INTEGRATION RESULTS
+============================================================
+Total timestamps: 596
+Processed timestamps: 596
+Successful timestamps: 596
+Failed timestamps: 0
+
+Average execution times:
+SWSF-FP: 12.096 ms
+Dijkstra: 4.750 ms
+Full incremental pipeline: 23.798 ms
+
+SWSF-FP vs Dijkstra speedup: 0.393x
+
+Maximum distance error: 0.0
+
+Results saved to:
+/home/aadiuntu/Centralised-Dynamic-Routing/Demo/data/processed/sequential_swsf_results.csv
