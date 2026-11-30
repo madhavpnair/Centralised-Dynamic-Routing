@@ -20,6 +20,8 @@ Use the top-right menu's Theme choices: Light, Dark, or System. System follows y
 
 Confirmation popups show a shrinking countdown bar underneath the message and dismiss after three seconds. Hovering over a notification or focusing its close button pauses both the countdown and dismissal. There is no duration slider. Display preferences do not change traffic inputs or trigger a forecast.
 
+The Last forecast run card shows the demo clock time captured when the latest successful forecast starts, before its 15-minute advance. It does not show the local wall-clock completion time. Edits since last forecast summarizes vehicle additions/removals per road and the latest global weather edit. A successful forecast clears this summary; failed runs retain it. Reset clears both cards.
+
 ## Current congestion and predictions
 
 The raw GNN output remains in Predicted +15m. Current congestion is calculated as:
@@ -50,7 +52,7 @@ The interface uses Centralised Dynamic Routing, Road 1 through Road 15, and Dest
 
 The selected network contains 15 sensor-matched roads and 24 supporting directed street segments, forming nine independent undirected physical loops. Every selected road can reach the shared destination from its downstream end. Onward-route counts vary with direction rules.
 
-Vehicles finish the remaining portion of their selected road before following the shortest onward path. The overlay starts at the vehicle's marker. One DynamicSSSP tree serves all vehicles. Internal travel-time weights use combined current congestion on sensor roads; supporting streets keep their free-flow costs. No travel-time or ETA values are shown.
+Vehicles finish the remaining portion of their selected road before following the shortest onward path. The overlay starts at the vehicle's marker. One DynamicSSSP tree serves all vehicles. Internal travel-time weights use combined current congestion on sensor roads; supporting streets keep their free-flow costs. Travel duration is shown in the Vehicle journey timings table; route text and the map do not show ETAs.
 
 Route text lists only sensor-road numbers followed by Destination. Supporting-road numbers remain hidden from route text. Supporting streets remain in the actual path and map overlay.
 
@@ -68,3 +70,23 @@ Vehicle additions, single/bulk removals and weather edits change inputs and inva
 A successful Forecast executes this order: current stored 12-record history → real GNN output → current congestion (raw prediction plus active vehicle contribution) → dynamic edge weights → one shared DynamicSSSP tree → cached routes. Graph topology and static free-flow costs are loaded at startup, while dynamic weights and route solving occur only after inference. If inference fails, routes remain pending rather than showing stale results.
 
 The internal route helper also refuses to calculate routes while input changes are pending or no prediction exists. Old running sessions are upgraded by clearing their old route cache without deleting vehicles or input history.
+
+
+## Automatic vehicle arrivals and timing table
+
+The demo treats each raw solver travel-time value as decimal minutes: a value of 14.35 means 14 minutes 21 seconds. Route selection still uses the existing relative weights; the journey countdown uses a 60-times scale. The first valid route starts its journey countdown. Replanning retains the original departure time.
+
+The open GUI checks arrivals every second. Each forecast after the first advances the journey clock by at least 15 minutes. Time already elapsed naturally since the previous forecast is not counted twice. A 14.35-minute journey is therefore removed automatically after that duration, or at the next forecast's 15-minute step. A 20-minute journey survives that step and has about five minutes left; it can finish by real time or the following forecast. Newly added, unrouted vehicles wait for their first valid forecast and do not immediately arrive on that forecast. A failed model inference does not advance the journey clock.
+
+Arrivals reduce volume, occupancy and vehicle-added congestion, invalidate stale routes, and remain in the session timing log. The table shows start time, decimal-minute duration, and completion time on the journey clock. A forecast may fast-forward completion ahead of the current wall clock; the actual detection time is stored separately in memory. Completed historical records created before minute-mode retain their actual original seconds, displayed as minutes. Reset or ending the session clears the log.
+
+## Local map loading and mouse controls
+
+The map uses Streamlit's native v2 component API with inline HTML, CSS, and JavaScript. It has no iframe, temporary frontend directory, custom /component URL, or postMessage handshake. Vehicle actions use native one-shot trigger events; Python validates each action and sends the updated road markers back to the map.
+
+Road-number badges are offset from the road midpoint and vehicle dots render above labels. This keeps a single midpoint vehicle visible. The map preserves its pan/zoom state across updates. Light, Dark, and System themes use native Streamlit theme variables.
+
+Keep Streamlit >=1.67 and the complete Demo/app/map_frontend directory. After changing from the old iframe implementation, stop Streamlit, start it again, and hard-refresh or close/reopen the preview so it does not retain the old iframe. Restart from the repository root with python -m streamlit run Demo/app/live_demo.py.
+
+
+Vehicle start and arrival timestamps use the demo timeline. A first route assigned when the displayed clock is 09:15 starts at 09:15; a 14.35-minute journey completes at 09:29:21. Reforecasts preserve that start timestamp. Active journeys from older running sessions are anchored to the demo forecast clock once; previously archived records retain their historical timestamps. Local wall time is used only internally to record detection. The table's arrival timestamp is the journey's completion time, not the later forecast click time.

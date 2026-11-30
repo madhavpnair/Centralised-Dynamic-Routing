@@ -1,7 +1,9 @@
 """Native SVG road-map component with right-click vehicle controls."""
 from pathlib import Path
+from functools import lru_cache
+from hashlib import sha256
 
-import streamlit.components.v1 as components
+import streamlit.components.v2 as components
 from shapely.geometry import LineString
 
 from road_neighborhood import edge_coordinates
@@ -46,7 +48,7 @@ def map_payload(bundle, scenario, route_id=None, fit_revision=0, session_token="
                   ymin-(padding/scale),ymax+(padding/scale))
     shifts = place_road_labels(anchors,world_bounds,width=width,height=height)
     for road,(dx,dy) in zip(roads,shifts):
-        road["label"]=[road["anchor"][0]+float(dx),road["anchor"][1]-float(dy)]
+        road["label"]=[road["anchor"][0]+float(dx),road["anchor"][1]-float(dy)-24]
     route=[]
     if route_id in scenario["routes"]:
         cached=scenario["routes"][route_id]
@@ -66,7 +68,27 @@ def map_payload(bundle, scenario, route_id=None, fit_revision=0, session_token="
     }
 
 
-def render_map(payload, key="interactive_road_map"):
-    component = components.declare_component("traffic_road_map",path=str(Path(__file__).resolve().parent / "map_frontend"))
-    return component(data=payload, default=None, key=key)
+def _frontend_sources():
+    frontend = Path(__file__).resolve().parent / "map_frontend"
+    sources = []
+    for name in ("index.html","styles.css","app.js"):
+        path = frontend / name
+        if not path.is_file():
+            raise FileNotFoundError(f"Missing map frontend asset: {path}. Restore Demo/app/map_frontend.")
+        sources.append(path.read_text(encoding="utf-8"))
+    return tuple(sources)
 
+
+@lru_cache(maxsize=4)
+def _map_renderer(html, css, javascript):
+    """Inline v2 assets use Streamlit's own transport, without component iframe URLs."""
+    version = sha256((html+css+javascript).encode("utf-8")).hexdigest()[:16]
+    return components.component("traffic_road_map_v2_"+version,
+        html=html,css=css,js=javascript,isolate_styles=True)
+
+
+def render_map(payload, key="interactive_road_map"):
+    renderer = _map_renderer(*_frontend_sources())
+    result = renderer(data=payload,key=key+"_v2",on_action_change=lambda: None,
+        width="stretch",height="content")
+    return result.action

@@ -15,8 +15,8 @@ SOURCE_REVISION=refresh_demo_modules(APP_DIR)
 from live_backend import (
     ROAD_COUNT,TRAFFIC_STATE_VERSION,DEMO_TIMEZONE,new_scenario,load_demo_bundle,
     predict_and_advance,ensure_current_congestion_rule,ensure_gnn_first_routes,
-    invalidate_routes,update_global_weather,
-    road_display_table,simplify_display_numbers,
+    invalidate_routes,update_global_weather,expire_arrived_vehicles,
+    road_display_table,simplify_display_numbers,vehicle_journey_table,
 )
 from map_component import map_payload,render_map
 from map_actions import process_map_action
@@ -98,6 +98,13 @@ def reset_demo():
     for key in ("global_temperature","global_humidity","global_rain"):
         st.session_state.pop(key,None)
 
+@st.fragment(run_every=1 if scenario["vehicles"] else None)
+def monitor_vehicle_arrivals():
+    arrived=expire_arrived_vehicles(st.session_state.scenario20)
+    if arrived:
+        st.session_state.notice=f"{len(arrived)} vehicle(s) reached Destination and were removed."
+        st.rerun()
+
 brand,clock,forecast=st.columns([5,1.6,2.2],vertical_alignment="center")
 with brand:
     st.markdown('<h1 class="brand-title">Centralised Dynamic Routing</h1><div class="brand-sub">Shape the traffic. Forecast congestion. Find the next route.</div>',unsafe_allow_html=True)
@@ -165,13 +172,15 @@ with inspector:
             st.caption("Right-click any numbered road to add your first vehicle.")
     with st.container(border=True):
         st.markdown('<span class="section-tag">LAST FORECAST RUN</span>',unsafe_allow_html=True)
-        last_run=scenario.get("last_forecast_run",scenario.get("prediction_time"))
+        last_run=(scenario.get("last_forecast_run")
+            if scenario.get("last_forecast_run_clock_basis")=="simulation"
+            else scenario.get("last_gnn_input_end"))
         if last_run is None:
             st.caption("Not run yet")
         else:
-            local_run=last_run.astimezone(DEMO_TIMEZONE)
-            st.markdown("### "+local_run.strftime("%H:%M:%S")+" IST")
-            st.caption(local_run.strftime("%d %b %Y"))
+            clock_run=last_run.astimezone(DEMO_TIMEZONE)
+            st.markdown("### "+clock_run.strftime("%H:%M")+" IST")
+            st.caption(clock_run.strftime("%d %b %Y"))
     with st.container(border=True):
         st.markdown('<span class="section-tag">EDITS SINCE LAST FORECAST</span>',unsafe_allow_html=True)
         edits=scenario.get("edits_since_forecast",{})
@@ -183,7 +192,7 @@ with inspector:
                 continue
             current=scenario["history"][-1,int(row.iloc[0].gwn_index)]
             st.markdown("**Road "+road_id+"**")
-            st.caption(f"Added {counts['added']} · Removed {counts['removed']} vehicles")
+            st.caption(f"Added {counts['added']} · Removed {counts['removed']} · Arrived {counts.get('arrived',0)} vehicles")
             st.caption(f"Volume {current[0]:.0f} · Occupancy {current[1]:.1f} · Congestion {current[2]:.1f}")
         if "weather" in edits:
             temp,humidity,rain=edits["weather"]
@@ -201,6 +210,11 @@ with map_col:
             st.rerun()
     except ValueError as exc:
         st.error(str(exc))
+
+st.markdown("### Vehicle journey timings")
+st.dataframe(vehicle_journey_table(scenario),hide_index=True,width="stretch",
+    column_config={"Travel time (min)":st.column_config.NumberColumn(format="%.2f")})
+st.caption("Start and arrival times follow the demo clock. Start is the clock time when the first route is assigned; arrival is start + travel duration. 14.35 min = 14 min 21 sec. Journeys advance with real time or 15-minute forecast steps. Records remain until Reset or the session ends.")
 
 with st.expander("Vehicles & saved routes",expanded=False):
     if scenario["vehicles"]:
@@ -239,3 +253,6 @@ with st.expander("How the pipeline works"):
     st.write("The model's raw prediction is unchanged. The current state enters the next rolling window. Weather and timestamp are global.")
     st.write("Road geometry and direction rules come from the saved physical network. ")
 
+
+# Register periodic work only after the map and its frontend have been mounted.
+monitor_vehicle_arrivals()
