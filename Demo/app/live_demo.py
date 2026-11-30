@@ -16,7 +16,7 @@ from live_backend import (
     ROAD_COUNT,TRAFFIC_STATE_VERSION,DEMO_TIMEZONE,new_scenario,load_demo_bundle,
     predict_and_advance,ensure_current_congestion_rule,ensure_gnn_first_routes,
     invalidate_routes,update_global_weather,expire_arrived_vehicles,
-    road_display_table,simplify_display_numbers,vehicle_journey_table,
+    road_display_table,simplify_display_numbers,vehicle_journey_table,forecast_completion_notice,
 )
 from map_component import map_payload,render_map
 from map_actions import process_map_action
@@ -115,7 +115,7 @@ with forecast:
         try:
             with st.spinner("Running GNN → edge weights → shortest routes…"):
                 predict_and_advance(bundle,scenario)
-            st.session_state.notice="Forecast complete. Routes are ready."
+            st.session_state.notice=forecast_completion_notice(scenario)
             st.rerun()
         except Exception as exc:
             st.error(f"Forecast failed: {exc}")
@@ -143,7 +143,9 @@ if auto:
     st_autorefresh(interval=30_000,key="global_auto_clock")
     if datetime.now().astimezone()>=scenario["next_due"]:
         try:
-            predict_and_advance(bundle,scenario);st.rerun()
+            predict_and_advance(bundle,scenario)
+            st.session_state.notice=forecast_completion_notice(scenario)
+            st.rerun()
         except Exception as exc:
             st.error(f"Forecast failed: {exc}")
 if "notice" in st.session_state:
@@ -214,7 +216,6 @@ with map_col:
 st.markdown("### Vehicle journey timings")
 st.dataframe(vehicle_journey_table(scenario),hide_index=True,width="stretch",
     column_config={"Travel time (min)":st.column_config.NumberColumn(format="%.2f")})
-st.caption("Start and arrival times follow the demo clock. Start is the clock time when the first route is assigned; arrival is start + travel duration. 14.35 min = 14 min 21 sec. Journeys advance with real time or 15-minute forecast steps. Records remain until Reset or the session ends.")
 
 with st.expander("Vehicles & saved routes",expanded=False):
     if scenario["vehicles"]:
@@ -245,7 +246,6 @@ with st.expander("Inspect GNN input: all 12 timestamps"):
                     "Volume":float(record[0]),"Occupancy":float(record[1]),"Congestion":float(record[2]),
                     "Temperature":float(record[3]),"Humidity":float(record[4]),"Precipitation":float(record[5]),"Latest":step==11})
         st.dataframe(pd.DataFrame(rows),hide_index=True,width="stretch",height=460)
-        st.caption("Frozen input before normalization. Record 12 is the latest. The GNN evaluates all 2,780 trained nodes.")
 
 with st.expander("How the pipeline works"):
     st.write("Vehicle and global-weather edits update only the latest stored timestamp and invalidate routes. Forecast runs the actual GNN, calculates edge weights, and then runs one DynamicSSSP for the updated real-world road network graph.")

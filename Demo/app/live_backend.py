@@ -125,7 +125,7 @@ def new_scenario(bundle):
         "route_generation": 0, "inference_seconds": None,
         "last_prediction_changes": {}, "_applied_counts": {},
         "edits_since_forecast": {}, "last_forecast_run": None,
-        "vehicle_journeys": {},
+        "vehicle_journeys": {}, "last_forecast_arrivals": [],
         "journey_clock_offset": 0.0, "last_forecast_journey_clock": None,
     }
 
@@ -139,6 +139,8 @@ def _record_vehicle_edit(scenario, road_id, action, count):
 
 def add_vehicles(scenario, source_row, count):
     source = source_row.iloc[0]
+    added_at = scenario["simulation_time"]
+    added_clock = _journey_clock(scenario)
     ids = []
     for _ in range(count):
         vehicle_id = str(scenario["next_vehicle_id"])
@@ -149,6 +151,9 @@ def add_vehicles(scenario, source_row, count):
             "current_edge": (str(source["u"]),str(source["v"]),str(source["key"])),
             "destination_road": scenario["sink"]["name"], "destination": scenario["sink"]["node"],
             "route": [], "travel_seconds": None,
+            "journey_started_at": added_at,
+            "journey_started_monotonic": added_clock,
+            "journey_timestamp_basis": "simulation",
         }
         ids.append(vehicle_id)
     _sync_live_traffic(scenario)
@@ -160,7 +165,7 @@ def add_vehicles(scenario, source_row, count):
 def remove_vehicle(scenario, vehicle_id):
     removed = scenario["vehicles"].pop(vehicle_id, None)
     if removed:
-        _archive_vehicle_journey(scenario,vehicle_id,removed,"Manually removed")
+        _archive_vehicle_journey(scenario,vehicle_id,removed,"Removed")
         _record_vehicle_edit(scenario,removed["road_id"],"removed",1)
     scenario["routes"].pop(vehicle_id, None)
     _sync_live_traffic(scenario)
@@ -179,7 +184,7 @@ def remove_vehicles_from_road(scenario, road_id, count=None):
     removed = matching if count is None else matching[-int(count):]
     for vid in removed:
         vehicle = scenario["vehicles"].pop(vid)
-        _archive_vehicle_journey(scenario,vid,vehicle,"Manually removed")
+        _archive_vehicle_journey(scenario,vid,vehicle,"Removed")
         scenario["routes"].pop(vid,None)
     _sync_live_traffic(scenario)
     invalidate_routes(scenario)
@@ -262,6 +267,15 @@ def expire_arrived_vehicles(scenario, now=None, wall_time=None):
             schedule_vehicle_arrival(vehicle,vehicle.get("travel_seconds"),now,scenario["simulation_time"])
         _ensure_journey_timing(vehicle,now,wall_time)
         _sync_vehicle_demo_clock(scenario,vehicle,now)
+        # A forecast advances the displayed clock even for vehicles awaiting their first route.
+        start_time = vehicle.get("journey_started_at")
+        start_clock = vehicle.get("journey_started_monotonic")
+        if start_time is not None and start_clock is not None:
+            demo_elapsed = max(0,(scenario["simulation_time"]-start_time).total_seconds())
+            if now-start_clock < demo_elapsed:
+                vehicle["journey_started_monotonic"] = now-demo_elapsed
+                if vehicle.get("journey_travel_seconds") is not None:
+                    vehicle["arrival_deadline_monotonic"] = now-demo_elapsed+vehicle["journey_travel_seconds"]
         deadline = vehicle.get("arrival_deadline_monotonic")
         if deadline is not None and now >= deadline:
             arrived.append(vid)
@@ -301,7 +315,7 @@ def vehicle_journey_table(scenario):
         _sync_vehicle_demo_clock(scenario,vehicle)
         records[str(vid)] = {
             "vehicle_id": str(vid), "road_id": str(vehicle["road_id"]),
-            "status": "Travelling" if vehicle.get("journey_started_monotonic") is not None else "Awaiting forecast / route",
+            "status": "Travelling" if vehicle.get("journey_travel_minutes") is not None else "Awaiting forecast / route",
             "started_at": vehicle.get("journey_started_at"),
             "travel_seconds": vehicle.get("journey_travel_seconds"),
             "travel_minutes": vehicle.get("journey_travel_minutes"), "arrived_at": None,
@@ -309,7 +323,7 @@ def vehicle_journey_table(scenario):
     def timestamp(value):
         return value.astimezone(DEMO_TIMEZONE).strftime("%Y-%m-%d %H:%M:%S") if value is not None else None
     rows = [{
-        "Vehicle": row["vehicle_id"], "Road": row["road_id"], "Status": row["status"],
+        "Vehicle": row["vehicle_id"], "Road": row["road_id"], "Status": "Removed" if row["status"] == "Manually removed" else row["status"],
         "Start time (IST)": timestamp(row["started_at"]),
         "Travel time (min)": row.get("travel_minutes",row["travel_seconds"]/60 if row["travel_seconds"] is not None else None),
         "Arrival time (IST)": timestamp(row["arrived_at"]),
@@ -383,6 +397,7 @@ def update_global_weather(scenario, temperature, humidity, precipitation):
 
 def predict_and_advance(bundle, scenario):
     """Infer the next 15-minute congestion values and update the in-memory state."""
+    arrivals_before = {vid for vid,row in scenario.get("vehicle_journeys",{}).items() if row["status"]=="Arrived"}
     forecast_clock_time = scenario["simulation_time"]
     started = time.perf_counter()
     expire_arrived_vehicles(scenario)
@@ -429,17 +444,32 @@ def predict_and_advance(bundle, scenario):
     scenario["prediction_time"] = datetime.now().astimezone()
     scenario["next_due"] = datetime.now().astimezone() + timedelta(minutes=15)
     expire_arrived_vehicles(scenario)
-    scenario["routes_pending"] = False
     try:
-        refresh_routes(bundle, scenario)
+        # The first route can reveal an arrival within this forecast's 15-minute step.
+        # Remove those vehicles and solve again for survivors until routes are current.
+        while True:
+            scenario["routes_pending"] = False
+            refresh_routes(bundle, scenario)
+            if not expire_arrived_vehicles(scenario):
+                break
     except Exception:
         invalidate_routes(scenario)
         raise
     scenario["last_forecast_run"] = forecast_clock_time
     scenario["last_forecast_run_clock_basis"] = "simulation"
     scenario["edits_since_forecast"] = {}
-    expire_arrived_vehicles(scenario)
+    scenario["last_forecast_arrivals"] = sorted(
+        (vid for vid,row in scenario.get("vehicle_journeys",{}).items()
+         if row["status"]=="Arrived" and vid not in arrivals_before),key=int)
     return prediction
+
+
+
+def forecast_completion_notice(scenario):
+    count = len(scenario.get("last_forecast_arrivals",()))
+    if count:
+        return f"Forecast complete. {count} vehicle(s) arrived at Destination and were removed."
+    return "Forecast complete. Routes are ready."
 
 
 def _free_flow_seconds(data):

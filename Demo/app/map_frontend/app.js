@@ -101,7 +101,7 @@ svg.addEventListener("pointermove",function(e){
  var strong=doc.createElement("strong");strong.textContent="Road "+road.id;tip.appendChild(strong);
  tip.appendChild(doc.createTextNode("Volume "+road.volume.toFixed(0)+" · Occupancy "+road.occupancy.toFixed(1)));
  tip.appendChild(doc.createElement("br"));
- tip.appendChild(doc.createTextNode("Current "+road.congestion.toFixed(1)+" · Predicted "+(road.prediction===null?"—":road.prediction.toFixed(1))));
+ tip.appendChild(doc.createTextNode("Current congestion "+road.congestion.toFixed(1)));
  var rect=shell.getBoundingClientRect();
  tip.style.left=Math.min(e.clientX-rect.left+14,rect.width-230)+"px";
  tip.style.top=Math.max(40,Math.min(e.clientY-rect.top+14,rect.height-100))+"px";tip.hidden=false;
