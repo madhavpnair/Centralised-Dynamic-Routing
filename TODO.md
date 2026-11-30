@@ -18,3 +18,26 @@
 - [ ] highlight the shortest route of a vehicle when asked : run graph solver and fetch results
 - [ ] change weather conditions in a road : same as point 1
 - [ ] backend should run GNN and get inference for any change in feature input for any road 
+
+## done
+- physical graph : OSM
+- 170 roads
+- mapping cong lvl to travel time
+- 
+
+# todo
+- road 2 high congestion always
+
+# notes on graph wavenet
+- **Deep Spatial-Temporal Graph Modelling**
+- `Graph WaveNet` is a deep-learning architecture for **spatio-temporal forecasting on graph-structured data**. It is particularly useful for traffic prediction because it learns both:
+    - Spatial dependencies — how traffic conditions at one road influence other roads.
+    - Temporal dependencies — how traffic conditions evolve over time.
+## architecture
+- input traffic history R (T * N * f)
+- input projection : traffic features -> hidden representations
+- temporal convolution - learns congestion on road X has been increasing across recent time steps
+- graph convolution - Combines information from neighboring nodes and other learned dependencies
+eg : congestion on X is predictive of congestion on Y
+- repeat through multiple blocks
+- output projection

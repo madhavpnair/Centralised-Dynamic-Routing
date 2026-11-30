@@ -230,3 +230,14 @@ Demo/data/raw/fixed_sensor_weather_road.h5
  
 # text files containing output
 *.txt
+# Keep the demo install requirements in version control
+!Demo/requirements.txt
+
+# Large runtime artifact: provision separately on deployment servers.
+/Demo/data/raw/distance_matrix.h5
+
+# Generated output and retired demo experiments kept only locally.
+/Demo/cache/
+/Demo/configs/road_neighborhood_20.json
+/Demo/app/hospital_sink.py
+/results/result.md
