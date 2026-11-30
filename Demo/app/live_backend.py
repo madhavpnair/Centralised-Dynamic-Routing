@@ -124,7 +124,15 @@ def new_scenario(bundle):
         "routes": {}, "routes_pending": True, "route_policy": "gnn_first",
         "route_generation": 0, "inference_seconds": None,
         "last_prediction_changes": {}, "_applied_counts": {},
+        "edits_since_forecast": {}, "last_forecast_run": None,
     }
+
+
+def _record_vehicle_edit(scenario, road_id, action, count):
+    if count:
+        roads = scenario.setdefault("edits_since_forecast", {}).setdefault("roads", {})
+        road = roads.setdefault(str(road_id), {"added": 0, "removed": 0})
+        road[action] += count
 
 
 def add_vehicles(scenario, source_row, count):
@@ -143,11 +151,14 @@ def add_vehicles(scenario, source_row, count):
         ids.append(vehicle_id)
     _sync_live_traffic(scenario)
     invalidate_routes(scenario)
+    _record_vehicle_edit(scenario,source["road_id"],"added",len(ids))
     return ids
 
 
 def remove_vehicle(scenario, vehicle_id):
-    scenario["vehicles"].pop(vehicle_id, None)
+    removed = scenario["vehicles"].pop(vehicle_id, None)
+    if removed:
+        _record_vehicle_edit(scenario,removed["road_id"],"removed",1)
     scenario["routes"].pop(vehicle_id, None)
     _sync_live_traffic(scenario)
     invalidate_routes(scenario)
@@ -168,6 +179,7 @@ def remove_vehicles_from_road(scenario, road_id, count=None):
         scenario["routes"].pop(vid,None)
     _sync_live_traffic(scenario)
     invalidate_routes(scenario)
+    _record_vehicle_edit(scenario,road_id,"removed",len(removed))
     return removed
 
 
@@ -226,6 +238,9 @@ def update_global_weather(scenario, temperature, humidity, precipitation):
     values = np.asarray([temperature,humidity,precipitation],dtype=np.float32)
     if not np.isfinite(values).all() or not 0<=humidity<=100 or precipitation<0:
         raise ValueError("Weather values must be finite; humidity must be 0–100 and precipitation nonnegative.")
+    previous = scenario.get("global_weather")
+    if previous is not None and not np.array_equal(np.asarray(previous,dtype=np.float32),values):
+        scenario.setdefault("edits_since_forecast", {})["weather"] = tuple(map(float,values))
     scenario["global_weather"] = tuple(map(float,values))
     scenario["weather"] = {}
     scenario["history"][-1,:,3:6] = values[None,:]
@@ -282,6 +297,8 @@ def predict_and_advance(bundle, scenario):
     except Exception:
         invalidate_routes(scenario)
         raise
+    scenario["last_forecast_run"] = datetime.now(DEMO_TIMEZONE)
+    scenario["edits_since_forecast"] = {}
     return prediction
 
 

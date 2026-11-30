@@ -13,7 +13,7 @@ sys.path.insert(0,str(APP_DIR))
 from runtime_loader import refresh_demo_modules
 SOURCE_REVISION=refresh_demo_modules(APP_DIR)
 from live_backend import (
-    ROAD_COUNT,TRAFFIC_STATE_VERSION,new_scenario,load_demo_bundle,
+    ROAD_COUNT,TRAFFIC_STATE_VERSION,DEMO_TIMEZONE,new_scenario,load_demo_bundle,
     predict_and_advance,ensure_current_congestion_rule,ensure_gnn_first_routes,
     invalidate_routes,update_global_weather,
     road_display_table,simplify_display_numbers,
@@ -163,15 +163,32 @@ with inspector:
                 st.caption("Only numbered sensor roads appear in this route text.")
         elif not scenario["vehicles"]:
             st.caption("Right-click any numbered road to add your first vehicle.")
-    edited=st.session_state.get("source20","1")
-    row=mapping[mapping.road_id==edited]
-    if not row.empty:
-        current=scenario["history"][-1,int(row.iloc[0].gwn_index)]
-        with st.container(border=True):
-            st.markdown('<span class="section-tag">LAST EDITED ROAD</span>',unsafe_allow_html=True)
-            st.markdown("### Road "+edited)
-            st.caption(f"Volume {current[0]:.0f} · Occupancy {current[1]:.1f}")
-            st.metric("CURRENT CONGESTION",f"{current[2]:.1f}")
+    with st.container(border=True):
+        st.markdown('<span class="section-tag">LAST FORECAST RUN</span>',unsafe_allow_html=True)
+        last_run=scenario.get("last_forecast_run",scenario.get("prediction_time"))
+        if last_run is None:
+            st.caption("Not run yet")
+        else:
+            local_run=last_run.astimezone(DEMO_TIMEZONE)
+            st.markdown("### "+local_run.strftime("%H:%M:%S")+" IST")
+            st.caption(local_run.strftime("%d %b %Y"))
+    with st.container(border=True):
+        st.markdown('<span class="section-tag">EDITS SINCE LAST FORECAST</span>',unsafe_allow_html=True)
+        edits=scenario.get("edits_since_forecast",{})
+        if not edits:
+            st.caption("No edits recorded.")
+        for road_id,counts in edits.get("roads",{}).items():
+            row=mapping[mapping.road_id==road_id]
+            if row.empty:
+                continue
+            current=scenario["history"][-1,int(row.iloc[0].gwn_index)]
+            st.markdown("**Road "+road_id+"**")
+            st.caption(f"Added {counts['added']} · Removed {counts['removed']} vehicles")
+            st.caption(f"Volume {current[0]:.0f} · Occupancy {current[1]:.1f} · Congestion {current[2]:.1f}")
+        if "weather" in edits:
+            temp,humidity,rain=edits["weather"]
+            st.markdown("**Weather · all roads**")
+            st.caption(f"{temp:g} °C · Humidity {humidity:g}% · Rain {rain:g} mm")
 
 with map_col:
     payload=map_payload(bundle,scenario,route_to_show,
@@ -217,8 +234,8 @@ with st.expander("Inspect GNN input: all 12 timestamps"):
         st.caption("Frozen input before normalization. Record 12 is the latest. The GNN evaluates all 2,780 trained nodes.")
 
 with st.expander("How the pipeline works"):
-    st.write("Vehicle and global-weather edits update only the latest stored timestamp and invalidate routes. Forecast runs the actual GNN, calculates edge weights, and then runs one DynamicSSSP tree for all vehicles.")
+    st.write("Vehicle and global-weather edits update only the latest stored timestamp and invalidate routes. Forecast runs the actual GNN, calculates edge weights, and then runs one DynamicSSSP for the updated real-world road network graph.")
     st.write("A new session starts with 12 zero-traffic records and today's local time. Current congestion is the raw prediction plus 3.2 points per active vehicle, bounded to 0–100. Volume adds 5 units per vehicle and occupancy adds 2 points, capped at 100.")
-    st.write("The model's raw prediction is unchanged. The current state enters the next rolling window. Weather is global; the timestamp is global, but hour-of-day is not an input feature of this trained checkpoint.")
-    st.write("Road geometry and direction rules come from the saved physical network. Vehicles finish their current road before their shortest onward route. Travel times remain internal.")
+    st.write("The model's raw prediction is unchanged. The current state enters the next rolling window. Weather and timestamp are global.")
+    st.write("Road geometry and direction rules come from the saved physical network. ")
 
