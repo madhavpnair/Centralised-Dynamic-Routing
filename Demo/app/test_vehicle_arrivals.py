@@ -52,7 +52,7 @@ class VehicleArrivalTests(unittest.TestCase):
         ids=b.add_vehicles(self.s,self.bundle["mapping"],1)
         self.route()
         original=self.s["vehicles"][ids[0]]["arrival_deadline_monotonic"]
-        b.update_global_weather(self.s,20,60,0)
+        b.update_weather(self.s,self.bundle["mapping"].iloc[0],20,60,0)
         self.assertEqual(self.s["vehicles"][ids[0]]["arrival_deadline_monotonic"],original)
         self.route(now=120)
         vehicle=self.s["vehicles"][ids[0]]

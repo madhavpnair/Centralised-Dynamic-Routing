@@ -1,4 +1,4 @@
-"""Map-first traffic demo with global weather controls and right-click vehicle actions."""
+"""Map-first traffic demo with road-specific weather controls and right-click vehicle actions."""
 from datetime import datetime,timedelta
 from pathlib import Path
 from uuid import uuid4
@@ -15,7 +15,7 @@ SOURCE_REVISION=refresh_demo_modules(APP_DIR)
 from live_backend import (
     ROAD_COUNT,TRAFFIC_STATE_VERSION,DEMO_TIMEZONE,new_scenario,load_demo_bundle,
     predict_and_advance,ensure_current_congestion_rule,ensure_gnn_first_routes,
-    invalidate_routes,update_global_weather,expire_arrived_vehicles,
+    invalidate_routes,update_weather,expire_arrived_vehicles,
     road_display_table,simplify_display_numbers,vehicle_journey_table,forecast_completion_notice,
 )
 from map_component import map_payload,render_map
@@ -67,7 +67,7 @@ if ("scenario20" not in st.session_state or
     st.session_state.scenario20.get("traffic_state_version")!=TRAFFIC_STATE_VERSION):
     st.session_state.scenario20=new_scenario(bundle)
     st.session_state.map_session_token=str(uuid4())
-    for k in ("global_temperature","global_humidity","global_rain"):
+    for k in ("weather_road_id","road_temperature","road_humidity","road_rain"):
         st.session_state.pop(k,None)
 scenario=st.session_state.scenario20
 mapping=bundle["mapping"]
@@ -78,24 +78,33 @@ ensure_current_congestion_rule(bundle,scenario)
 ensure_gnn_first_routes(scenario)
 if "map_session_token" not in st.session_state:
     st.session_state.map_session_token=str(uuid4())
-if scenario.get("global_weather") is None:
-    raw=scenario["history"][-1,0,3:6]
-    update_global_weather(scenario,float(np.clip(raw[0],-30,55)),
-                          float(np.clip(raw[1],0,100)),float(np.clip(raw[2],0,100)))
-weather=scenario["global_weather"]
-for key,value in zip(("global_temperature","global_humidity","global_rain"),weather):
-    if key not in st.session_state:
-        st.session_state[key]=float(value)
+def select_weather_road():
+    row=mapping[mapping.road_id==st.session_state.weather_road_id].iloc[0]
+    raw=st.session_state.scenario20["history"][-1,int(row.gwn_index),3:6]
+    for key,value,low,high in zip(("road_temperature","road_humidity","road_rain"),raw,(-30,0,0),(55,100,100)):
+        st.session_state[key]=float(np.clip(value,low,high))
+
+
+if st.session_state.get("weather_road_id") not in mapping.road_id.tolist():
+    st.session_state.weather_road_id=mapping.road_id.iloc[0]
+    select_weather_road()
+elif any(key not in st.session_state for key in ("road_temperature","road_humidity","road_rain")):
+    select_weather_road()
+
 
 def weather_changed():
-    update_global_weather(st.session_state.scenario20,
-        st.session_state.global_temperature,st.session_state.global_humidity,
-        st.session_state.global_rain)
+    road_id=st.session_state.weather_road_id
+    row=mapping[mapping.road_id==road_id].iloc[0]
+    if update_weather(st.session_state.scenario20,row,
+        st.session_state.road_temperature,st.session_state.road_humidity,
+        st.session_state.road_rain):
+        st.session_state.notice=f"Weather updated for Road {road_id}. Run Forecast to update routes."
+
 
 def reset_demo():
     st.session_state.scenario20=new_scenario(bundle)
     st.session_state.map_session_token=str(uuid4())
-    for key in ("global_temperature","global_humidity","global_rain"):
+    for key in ("weather_road_id","road_temperature","road_humidity","road_rain"):
         st.session_state.pop(key,None)
 
 @st.fragment(run_every=1 if scenario["vehicles"] else None)
@@ -122,12 +131,14 @@ with forecast:
 st.write("")
 with st.container(border=True):
     weather_title,weather_note=st.columns([1,3])
-    weather_title.markdown('<span class="section-tag">GLOBAL WEATHER</span>',unsafe_allow_html=True)
-    weather_note.caption("Applies to every road · changes the latest GNN input record")
-    t,h,p=st.columns(3,gap="large")
-    t.slider("☀ Temperature (°C)",-30.0,55.0,step=.5,key="global_temperature",on_change=weather_changed)
-    h.slider("◉ Humidity (%)",0.0,100.0,step=1.0,key="global_humidity",on_change=weather_changed)
-    p.slider("☂ Precipitation (mm)",0.0,100.0,step=.1,key="global_rain",on_change=weather_changed)
+    weather_title.markdown('<span class="section-tag">ROAD WEATHER</span>',unsafe_allow_html=True)
+    weather_note.caption("Select a road · changes only its latest GNN input record")
+    road,t,h,p=st.columns([1,1.4,1.4,1.4],gap="large")
+    road.selectbox("Weather road",mapping.road_id.tolist(),key="weather_road_id",
+        format_func=lambda road_id:f"Road {road_id}",on_change=select_weather_road)
+    t.slider("☀ Temperature (°C)",-30.0,55.0,step=.5,key="road_temperature",on_change=weather_changed)
+    h.slider("◉ Humidity (%)",0.0,100.0,step=1.0,key="road_humidity",on_change=weather_changed)
+    p.slider("☂ Precipitation (mm)",0.0,100.0,step=.1,key="road_rain",on_change=weather_changed)
 
 metrics=st.columns([1,1,1,1,1.4],vertical_alignment="center")
 metrics[0].metric("NUMBERED ROADS",ROAD_COUNT)
@@ -196,9 +207,9 @@ with inspector:
             st.markdown("**Road "+road_id+"**")
             st.caption(f"Added {counts['added']} · Removed {counts['removed']} · Arrived {counts.get('arrived',0)} vehicles")
             st.caption(f"Volume {current[0]:.0f} · Occupancy {current[1]:.1f} · Congestion {current[2]:.1f}")
-        if "weather" in edits:
-            temp,humidity,rain=edits["weather"]
-            st.markdown("**Weather · all roads**")
+        for road_id,weather_values in edits.get("weather_roads",{}).items():
+            temp,humidity,rain=weather_values
+            st.markdown("**Weather · Road "+road_id+"**")
             st.caption(f"{temp:g} °C · Humidity {humidity:g}% · Rain {rain:g} mm")
 
 with map_col:
@@ -248,9 +259,9 @@ with st.expander("Inspect GNN input: all 12 timestamps"):
         st.dataframe(pd.DataFrame(rows),hide_index=True,width="stretch",height=460)
 
 with st.expander("How the pipeline works"):
-    st.write("Vehicle and global-weather edits update only the latest stored timestamp and invalidate routes. Forecast runs the actual GNN, calculates edge weights, and then runs one DynamicSSSP for the updated real-world road network graph.")
+    st.write("Vehicle and road-weather edits update only the latest stored timestamp and invalidate routes. Forecast runs the actual GNN, calculates edge weights, and then runs one DynamicSSSP for the updated real-world road network graph.")
     st.write("A new session starts with 12 zero-traffic records and today's local time. Current congestion is the raw prediction plus 3.2 points per active vehicle, bounded to 0–100. Volume adds 5 units per vehicle and occupancy adds 2 points, capped at 100.")
-    st.write("The model's raw prediction is unchanged. The current state enters the next rolling window. Weather and timestamp are global.")
+    st.write("The model's raw prediction is unchanged. The current state enters the next rolling window. Weather is specific to each road; the clock is shared.")
     st.write("Road geometry and direction rules come from the saved physical network. ")
 
 

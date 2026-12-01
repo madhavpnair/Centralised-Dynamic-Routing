@@ -8,7 +8,7 @@ Run from the repository root:
 ## Map controls
 
 - Right-click a colored road, its number, or a vehicle dot. Enter a count in the popup and click Add vehicles. The same popup supports Remove count and Clear road.
-- The three Global weather bars set temperature, humidity and precipitation for every trained road at the latest timestamp. The previous 11 records are retained and the chosen weather carries into subsequent records.
+- Select a road beside the three weather bars to set its temperature, humidity and precipitation at the latest timestamp. Other roads and the previous 11 records stay unchanged. Each road retains its own weather across forecasts; selecting a road loads its values without editing inputs.
 - The read-only clock shows the shared simulation time in IST and advances 15 minutes after each forecast. There are no date or time editing controls.
 - Click Forecast to run the real GNN and then refresh shortest routes. Select a vehicle in Route inspector to highlight its saved route. Drag the map to pan, scroll to zoom, or use the fit button.
 
@@ -20,7 +20,7 @@ Use the top-right menu's Theme choices: Light, Dark, or System. System follows y
 
 Confirmation popups show a shrinking countdown bar underneath the message and dismiss after three seconds. Hovering over a notification or focusing its close button pauses both the countdown and dismissal. There is no duration slider. Display preferences do not change traffic inputs or trigger a forecast.
 
-The Last forecast run card shows the demo clock time captured when the latest successful forecast starts, before its 15-minute advance. It does not show the local wall-clock completion time. Edits since last forecast summarizes vehicle additions/removals per road and the latest global weather edit. A successful forecast clears this summary; failed runs retain it. Reset clears both cards.
+The Last forecast run card shows the demo clock time captured when the latest successful forecast starts, before its 15-minute advance. It does not show the local wall-clock completion time. Edits since last forecast summarizes vehicle additions/removals per road and the latest weather edit for each affected road. A successful forecast clears this summary; failed runs retain it. Reset clears both cards.
 
 ## Current congestion and predictions
 
@@ -42,7 +42,7 @@ Each active vehicle adds 5 volume units and 2 occupancy points above the zero ba
 
 Adding/removing vehicles updates only the latest current record and marks routes as awaiting Forecast. Older history records remain unchanged. Vehicle dots are black, road labels are simple numbers, and numeric vehicle counts are not appended to map road labels.
 
-Global weather edits affect the latest input for all 2,780 trained nodes and carry forward. The read-only clock shows the shared simulation time. The checkpoint has no explicit date/hour input feature.
+Weather edits affect only the selected road's latest input and carry forward for that road. They show a Run Forecast notification, mark all routes Awaiting forecast, and are listed per road in Edits since last forecast. Editing weather does not run the model or solver; the next forecast uses the edited values with the previous 11 records. The read-only clock shows the shared simulation time. The checkpoint has no explicit date/hour input feature.
 
 Forecast runs immediately and advances 15 simulated minutes. Auto-run performs it every 15 wall-clock minutes while the app is open.
 

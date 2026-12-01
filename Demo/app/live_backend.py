@@ -375,24 +375,21 @@ def ensure_gnn_first_routes(scenario):
 
 
 def update_weather(scenario, road_row, temperature, humidity, precipitation):
-    index = int(road_row["gwn_index"])
-    values = (float(temperature), float(humidity), float(precipitation))
-    scenario["weather"][index] = values
-    scenario["history"][-1, index, list(WEATHER_FEATURES)] = values
-    invalidate_routes(scenario)
-
-
-def update_global_weather(scenario, temperature, humidity, precipitation):
-    values = np.asarray([temperature,humidity,precipitation],dtype=np.float32)
-    if not np.isfinite(values).all() or not 0<=humidity<=100 or precipitation<0:
+    """Edit only this road's latest weather input and wait for the next forecast."""
+    values = np.asarray([temperature, humidity, precipitation], dtype=np.float32)
+    if not np.isfinite(values).all() or not 0 <= values[1] <= 100 or values[2] < 0:
         raise ValueError("Weather values must be finite; humidity must be 0–100 and precipitation nonnegative.")
-    previous = scenario.get("global_weather")
-    if previous is not None and not np.array_equal(np.asarray(previous,dtype=np.float32),values):
-        scenario.setdefault("edits_since_forecast", {})["weather"] = tuple(map(float,values))
-    scenario["global_weather"] = tuple(map(float,values))
-    scenario["weather"] = {}
-    scenario["history"][-1,:,3:6] = values[None,:]
+    index = int(road_row["gwn_index"])
+    if not 0 <= index < scenario["history"].shape[1]:
+        raise ValueError("The selected road has no matching GNN input node.")
+    if np.array_equal(scenario["history"][-1, index, list(WEATHER_FEATURES)], values):
+        return False
+    weather = tuple(map(float, values))
+    scenario["weather"][index] = weather
+    scenario["history"][-1, index, list(WEATHER_FEATURES)] = values
+    scenario.setdefault("edits_since_forecast", {}).setdefault("weather_roads", {})[str(road_row["road_id"])] = weather
     invalidate_routes(scenario)
+    return True
 
 
 def predict_and_advance(bundle, scenario):
@@ -430,8 +427,6 @@ def predict_and_advance(bundle, scenario):
     scenario["observed_congestion"] = hist[-1, :, TARGET_FEATURE].copy()
     # Keep raw predictions separate; the next current state adds the active load once.
     next_slice = hist[-1].copy()
-    if scenario.get("global_weather") is not None:
-        next_slice[:,3:6] = np.asarray(scenario["global_weather"],dtype=np.float32)[None,:]
     for index, weather_values in scenario["weather"].items():
         next_slice[index, list(WEATHER_FEATURES)] = weather_values
     scenario["history"] = np.concatenate((hist[1:], next_slice[None]), axis=0)
