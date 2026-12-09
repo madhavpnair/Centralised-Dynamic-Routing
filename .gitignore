@@ -241,3 +241,12 @@ Demo/data/raw/fixed_sensor_weather_road.h5
 /Demo/configs/road_neighborhood_20.json
 /Demo/app/hospital_sink.py
 /results/result.md
+
+# Generated cache files
+Demo/cache/
+cache/
+
+# Generated data and scaler artifacts
+Demo/checkpoints/scaler_v3_backup.npz
+Demo/data/raw/distance_matrix.h5
+checkpoints/scaler_v3.npz
