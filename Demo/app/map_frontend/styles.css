@@ -1,0 +1,34 @@
+/* Native Streamlit v2 theme variables follow Light, Dark, and System. */
+:host{display:block;font-family:var(--st-font,Inter,"Segoe UI",sans-serif);color:var(--st-text-color,#233549);--surface:var(--st-background-color,#fff);--secondary:var(--st-secondary-background-color,#f1f6fa);--text:var(--st-text-color,#233549);--street:color-mix(in srgb,var(--text) 35%,var(--surface));--grid:color-mix(in srgb,var(--text) 12%,var(--surface));--destination:#bd657a;--border:color-mix(in srgb,var(--text) 19%,var(--surface));--muted:color-mix(in srgb,var(--text) 67%,var(--surface))}
+*{box-sizing:border-box}
+#map-shell{position:relative;height:740px;overflow:hidden;border:1px solid var(--border);border-radius:20px;background:linear-gradient(145deg,var(--surface),var(--secondary));box-shadow:0 8px 30px #15344b09}
+#network{display:block;width:100%;height:100%;touch-action:none;cursor:grab;user-select:none}#network.dragging{cursor:grabbing}
+.map-top{position:absolute;top:18px;left:22px;right:22px;display:flex;align-items:center;gap:8px;z-index:1;pointer-events:none;font-size:10px;font-weight:750;letter-spacing:1.8px;color:var(--muted)}
+.map-top .hint{margin-left:auto;letter-spacing:0;font-size:11px;font-weight:500;color:var(--muted);background:var(--surface);padding:6px 10px;border:1px solid var(--border);border-radius:8px}
+.live-dot{width:6px;height:6px;background:#1ea695;border-radius:50%;box-shadow:0 0 0 4px #1ea69512}
+.road{cursor:context-menu}.road-line{stroke-linecap:round;stroke-linejoin:round;fill:none;vector-effect:non-scaling-stroke;transition:stroke .18s ease}
+.road:hover .road-line{filter:brightness(.88)}.selected-road{fill:none;stroke:#12395c;stroke-width:11;stroke-linecap:round;stroke-linejoin:round;opacity:.18;vector-effect:non-scaling-stroke}
+.road-badge circle{fill:var(--surface);stroke:var(--border);stroke-width:1;filter:drop-shadow(0 2px 3px #12344a12)}
+.road-badge text{fill:var(--text);font-size:13px;font-weight:750;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.road-badge.active circle{fill:#173e59;stroke:#173e59}.road-badge.active text{fill:white}
+.leader{stroke:#a5b6c5;stroke-width:.7;opacity:.55;vector-effect:non-scaling-stroke}
+.tools{position:absolute;right:18px;bottom:68px;display:flex;flex-direction:column;gap:3px;padding:4px;background:var(--surface);box-shadow:0 4px 14px #18354f0b;border:1px solid var(--border);border-radius:12px}
+button{font:inherit;cursor:pointer;transition:background .15s,border-color .15s,transform .1s}button:active{transform:scale(.98)}button:disabled{cursor:default;opacity:.4}
+.tools button{width:32px;height:32px;border:0;background:transparent;font-size:21px;color:var(--text);border-radius:7px}.tools button:hover{background:var(--secondary)}
+.map-legend{position:absolute;left:22px;right:22px;bottom:18px;display:flex;justify-content:center;gap:18px;align-items:center;padding:10px 14px;background:var(--surface);border:1px solid var(--border);border-radius:12px;font-size:10px;color:var(--muted);pointer-events:none}
+.map-legend span{display:flex;gap:6px;align-items:center}.line{width:17px;height:3px;border-radius:3px}.green{background:#159b8b}.amber{background:#d9a437}.red{background:#df6268}.vehicle{height:5px;width:5px;background:#171c22;border-radius:50%}.diamond{width:7px;height:7px;transform:rotate(45deg);background:#b85363}
+#tooltip{position:absolute;z-index:4;pointer-events:none;background:var(--secondary);color:var(--text);border:1px solid var(--border);padding:10px 13px;border-radius:10px;box-shadow:0 5px 20px #12344a22;font-size:11px;line-height:1.7;max-width:230px}
+#tooltip strong{display:block;font-size:13px;margin-bottom:2px}
+#road-menu{position:absolute;z-index:10;width:290px;padding:18px;border:1px solid var(--border);border-radius:16px;background:var(--surface);box-shadow:0 16px 60px #122f4b28}
+#road-menu header{display:flex;justify-content:space-between;align-items:flex-start}.eyebrow{font-size:9px;color:var(--muted);font-weight:750;letter-spacing:1.5px}
+#road-menu h2{font-size:22px;letter-spacing:-.8px;margin:3px 0 0}#close-menu{border:0;background:var(--secondary);color:var(--muted);width:26px;height:26px;border-radius:50%;font-size:19px}
+#road-detail{font-size:11px;color:var(--muted);margin:9px 0 16px}#road-menu label{font-size:11px;font-weight:650;color:var(--text)}
+.count-control{display:flex;border:1px solid var(--border);border-radius:9px;overflow:hidden;height:42px;margin-top:7px}
+.count-control button{width:40px;background:var(--secondary);border:0;color:var(--text);font-size:20px}.count-control input{width:100%;min-width:0;border:0;text-align:center;font:600 16px Inter,"Segoe UI",sans-serif;color:var(--text);background:var(--surface);outline:0;-moz-appearance:textfield}.count-control input::-webkit-inner-spin-button{display:none}
+#impact{font-size:10px;color:var(--muted);line-height:1.5;margin:9px 0 15px}
+#road-menu .primary{height:40px;width:100%;border:0;background:#177d79;color:white;font-size:12px;font-weight:650;border-radius:9px}.primary:hover{background:#116d69}
+.secondary-actions{display:flex;gap:8px;margin-top:8px}.secondary-actions button{height:34px;flex:1;border:1px solid var(--border);border-radius:8px;background:var(--secondary);color:var(--text);font-size:10px}
+.menu-foot{font-size:9px;line-height:1.5;color:var(--muted);margin:13px 0 0}
+[hidden]{display:none!important}button:focus-visible,input:focus-visible{outline:2px solid #27a7a0;outline-offset:2px}
+@media(max-width:700px){.map-top .hint{max-width:160px;font-size:9px}.map-legend{gap:9px;font-size:8px;left:10px;right:10px}.map-top{left:14px;right:14px}#map-shell{height:620px}}
+

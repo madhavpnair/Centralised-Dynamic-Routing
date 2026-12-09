@@ -1,0 +1,16 @@
+<main id="map-shell" aria-label="Interactive road network">
+<div class="map-top"><span class="live-dot"></span><span>ROAD NETWORK</span><span class="hint">Right-click a road to manage vehicles</span></div>
+<svg id="network" role="img" aria-label="Numbered physical road network. Right-click a road to add or remove vehicles." viewBox="0 0 1100 720"></svg>
+<div class="tools"><button id="zoom-in" aria-label="Zoom in">+</button><button id="zoom-out" aria-label="Zoom out">−</button><button id="fit" aria-label="Fit network">⤢</button></div>
+<div class="map-legend"><span><i class="line green"></i>Open</span><span><i class="line amber"></i>Busy</span><span><i class="line red"></i>Congested</span><span><i class="vehicle"></i>Vehicle</span><span><i class="diamond"></i>Destination</span></div>
+<div id="tooltip" role="tooltip" hidden></div>
+<section id="road-menu" role="dialog" aria-modal="false" aria-labelledby="menu-title" hidden>
+<header><div><span class="eyebrow">MANAGE TRAFFIC</span><h2 id="menu-title">Road</h2></div><button id="close-menu" aria-label="Close vehicle popup">×</button></header>
+<p id="road-detail"></p><label for="vehicle-count">Number of vehicles</label>
+<div class="count-control"><button id="decrement" aria-label="Decrease count">−</button><input id="vehicle-count" type="number" min="1" max="1000" value="1" inputmode="numeric"><button id="increment" aria-label="Increase count">+</button></div>
+<p id="impact"></p>
+<button id="add-vehicles" class="primary">Add vehicles</button>
+<div class="secondary-actions"><button id="remove-vehicles">Remove count</button><button id="clear-vehicles">Clear road</button></div>
+<p class="menu-foot">Updates the latest input. Routes refresh after Forecast.</p>
+</section>
+</main>

@@ -1,5 +1,5 @@
 # Graph WaveNet traffic forecaster: datasets, graph supports, model, training, testing,
-and extraction of predictions for the matched sensors.
+# and extraction of predictions for the matched sensors.
 import gc
 import json
 import sys
